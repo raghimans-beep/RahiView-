@@ -1,0 +1,22 @@
+{
+  "name": "RahiView – Office & PDF Editor",
+  "short_name": "RahiView",
+  "description": "Offline-first mobile web app for viewing, creating, and editing documents, CSV spreadsheets, notes, and PDFs.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#6d28d9",
+  "theme_color": "#6d28d9",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
