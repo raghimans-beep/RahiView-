@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RahiView – Premium All-in-One Office & PDF Editor</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#6d28d9" />
+  <style>
+    :root { --bg:#f8f7fc; --card:#fff; --text:#1e1b4b; --muted:#6b7280; --pri:#6d28d9; --pri2:#ede9fe; --bd:#e5e7eb; }
+    body.dark { --bg:#0f0a1f; --card:#1b1333; --text:#f5f3ff; --muted:#a78bfa; --pri:#8b5cf6; --pri2:#2e1065; --bd:#31225c; }
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+    body{margin:0;background:var(--bg);color:var(--text);padding-bottom:84px}
+    header{position:sticky;top:0;z-index:10;background:var(--pri);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+    .badge{font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.18)}
+    .btn{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:9px 12px;font-weight:600;cursor:pointer}
+    .btn.sec{background:var(--pri2);color:var(--text)}
+    .wrap{padding:14px;max-width:920px;margin:0 auto}
+    .card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}
+    .doc{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;border:1px solid var(--bd);border-radius:12px;margin-top:8px}
+    .doc-main{flex:1;cursor:pointer}
+    .muted{color:var(--muted);font-size:13px}
+    nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--bd);display:grid;grid-template-columns:repeat(5,1fr)}
+    nav button{background:none;border:0;color:var(--muted);padding:10px 4px;font-size:12px;cursor:pointer}
+    nav button.active{color:var(--pri);font-weight:700}
+    textarea,input,select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--text);margin-top:6px}
+    .hidden{display:none}
+  </style>
+</head>
+<body>
+  <header>
+    <div style="display:flex;align-items:center;gap:8px">
+      <strong>RahiView</strong>
+      <span id="net-status" class="badge">Checking...</span>
+    </div>
+    <button class="btn sec" onclick="toggleDark()">Theme</button>
+  </header>
+
+  <div class="wrap">
+    <section id="tab-home">
+      <div class="card">
+        <h3 style="margin:0 0 6px">RahiView Dashboard</h3>
+        <div class="muted">लोकल-फ़र्स्ट डॉक्यूमेंट वर्कस्पेस। आपकी फ़ाइलें किसी सर्वर पर अपलोड नहीं होतीं।</div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+          <button class="btn" onclick="openTab('create')">+ नई फ़ाइल</button>
+          <label class="btn sec" style="display:inline-block">फ़ाइल खोलें <input type="file" hidden onchange="importLocalFile(event)"></label>
+        </div>
+      </div>
+      <div class="card">
+        <strong>Storage & Favorites</strong>
+        <div id="storage-info" class="muted" style="margin-top:6px"></div>
+      </div>
+      <div class="card">
+        <strong>Recent Documents</strong>
+        <div id="home-docs"></div>
+      </div>
+    </section>
+
+    <section id="tab-docs" class="hidden">
+      <div class="card">
+        <strong>Documents Manager</strong>
+        <input id="search" placeholder="नाम से खोजें..." oninput="renderDocs()">
+        <select id="filter-type" onchange="renderDocs()">
+          <option value="ALL">सभी फ़ाइलें</option>
+          <option value="FAV">Favorites</option>
+          <option value="Word">Word / Notes</option>
+          <option value="Excel">Excel / CSV</option>
+          <option value="PDF">PDF Note</option>
+          <option value="PPT">Slides</option>
+        </select>
+        <div id="all-docs"></div>
+      </div>
+    </section>
+
+    <section id="tab-create" class="hidden">
+      <div class="card">
+        <strong>Create New Document</strong>
+        <input id="new-name" placeholder="नाम (जैसे Meeting_Notes.txt)">
+        <select id="new-type">
+          <option value="Word">Word / Note</option>
+          <option value="Excel">Excel (CSV)</option>
+          <option value="PDF">PDF Note</option>
+          <option value="PPT">Presentation Slide</option>
+        </select>
+        <button class="btn" style="margin-top:10px" onclick="createDoc()">बनाएँ और खोलें</button>
+      </div>
+    </section>
+
+    <section id="tab-tools" class="hidden">
+      <div class="card">
+        <strong>CSV / Number SUM Tool</strong>
+        <input id="nums" value="120, 250, 130">
+        <button class="btn" style="margin-top:8px" onclick="calcSum()">SUM निकालें</button>
+        <div id="sum-out" style="margin-top:8px;font-weight:700"></div>
+      </div>
+    </section>
+
+    <section id="tab-settings" class="hidden">
+      <div class="card">
+        <strong>Privacy & PWA Notes</strong>
+        <p class="muted">
+          • फ़ाइलें आपके ब्राउज़र के लोकल स्टोरेज में रहती हैं।<br>
+          • पूरा DOCX/XLSX/PPTX/PDF-layer editing अगले चरणों में जोड़ा जा सकता है।<br>
+          • APK के लिए repo में <code>icon-192.png</code> और <code>icon-512.png</code> जोड़कर PWABuilder दोबारा चलाएँ।
+        </p>
+      </div>
+    </section>
+
+    <section id="editor" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong id="ed-title">Editor</strong>
+        <button class="btn sec" onclick="closeEditor()">बंद करें</button>
+      </div>
+      <textarea id="ed-body" rows="10"></textarea>
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+        <button class="btn" onclick="saveEditor()">सेव करें</button>
+        <button class="btn sec" onclick="downloadCurrent()">डाउनलोड</button>
+      </div>
+    </section>
+  </div>
+
+  <nav>
+    <button class="active" data-t="home" onclick="openTab('home')">Home</button>
+    <button data-t="docs" onclick="openTab('docs')">Docs</button>
+    <button data-t="create" onclick="openTab('create')">Create</button>
+    <button data-t="tools" onclick="openTab('tools')">Tools</button>
+    <button data-t="settings" onclick="openTab('settings')">Settings</button>
+  </nav>
+
+  <script>
+    const KEY = 'rahiview_docs_v2';
+    let docs = JSON.parse(localStorage.getItem(KEY) || 'null') || [
+      {id:1,name:'Welcome.txt',type:'Word',fav:true,content:'RahiView में आपका स्वागत है।'},
+      {id:2,name:'Expenses.csv',type:'Excel',fav:false,content:'Item,Amount\nTravel,500\nFood,350'}
+    ];
+    let activeId = null;
+
+    function updateNetStatus(){
+      const el = document.getElementById('net-status');
+      el.textContent = navigator.onLine ? 'Online' : 'Offline Ready';
+    }
+    window.addEventListener('online', updateNetStatus);
+    window.addEventListener('offline', updateNetStatus);
+    updateNetStatus();
+
+    function saveStore(){ localStorage.setItem(KEY, JSON.stringify(docs)); }
+    function toggleDark(){ document.body.classList.toggle('dark'); }
+    function openTab(t){
+      document.getElementById('editor').classList.add('hidden');
+      ['home','docs','create','tools','settings'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('hidden',x!==t));
+      document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.t===t));
+      renderDocs();
+    }
+    function toggleFav(e, id){
+      e.stopPropagation();
+      const d = docs.find(x=>x.id===id); if(!d) return;
+      d.fav = !d.fav; saveStore(); renderDocs();
+    }
+    function renderDocs(){
+      const q = (document.getElementById('search')?.value || '').toLowerCase();
+      const ft = document.getElementById('filter-type')?.value || 'ALL';
+      const list = docs.filter(d=>{
+        const matchQ = d.name.toLowerCase().includes(q);
+        const matchT = ft==='ALL' ? true : (ft==='FAV' ? !!d.fav : d.type===ft);
+        return matchQ && matchT;
+      });
+      const html = list.map(d=>`
+        <div class="doc">
+          <div class="doc-main" onclick="openDoc(${d.id})">
+            <strong>${d.name}</strong>
+            <div class="muted">${d.type}</div>
+          </div>
+          <button class="btn sec" onclick="toggleFav(event,${d.id})">${d.fav ? '★' : '☆'}</button>
+        </div>
+      `).join('') || '<div class="muted" style="margin-top:8px">कोई फ़ाइल नहीं मिली</div>';
+      document.getElementById('home-docs').innerHTML = html;
+      document.getElementById('all-docs').innerHTML = html;
+      const favCount = docs.filter(d=>d.fav).length;
+      const kb = (new Blob([JSON.stringify(docs)]).size / 1024).toFixed(1);
+      document.getElementById('storage-info').textContent = `कुल फ़ाइलें: ${docs.length} • Favorites: ${favCount} • Local Storage: ~${kb} KB`;
+    }
+    function createDoc(){
+      const name = (document.getElementById('new-name').value || 'Untitled.txt').trim();
+      const type = document.getElementById('new-type').value;
+      const d = {id:Date.now(),name,type,fav:false,content:''};
+      docs.unshift(d); saveStore(); openDoc(d.id);
+    }
+    function openDoc(id){
+      const d = docs.find(x=>x.id===id); if(!d) return;
+      activeId = id;
+      document.getElementById('ed-title').textContent = d.name;
+      document.getElementById('ed-body').value = d.content;
+      document.getElementById('editor').classList.remove('hidden');
+    }
+    function closeEditor(){ document.getElementById('editor').classList.add('hidden'); activeId=null; }
+    function saveEditor(){
+      const d = docs.find(x=>x.id===activeId); if(!d) return;
+      d.content = document.getElementById('ed-body').value; saveStore(); alert('सेव हो गया!'); renderDocs();
+    }
+    function downloadCurrent(){
+      const d = docs.find(x=>x.id===activeId); if(!d) return;
+      const blob = new Blob([document.getElementById('ed-body').value],{type:'text/plain;charset=utf-8'});
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = d.name; a.click();
+    }
+    function importLocalFile(e){
+      const f = e.target.files[0]; if(!f) return;
+      const r = new FileReader();
+      r.onload = ()=>{
+        const ext = (f.name.split('.').pop() || 'TXT').toUpperCase();
+        const type = ext==='CSV'?'Excel':ext==='PDF'?'PDF':ext==='PPTX'?'PPT':'Word';
+        const d={id:Date.now(),name:f.name,type,fav:false,content:String(r.result).slice(0,25000)};
+        docs.unshift(d); saveStore(); openDoc(d.id);
+      };
+      r.readAsText(f);
+    }
+    function calcSum(){
+      const vals = document.getElementById('nums').value.split(',').map(n=>parseFloat(n.trim())).filter(n=>!isNaN(n));
+      document.getElementById('sum-out').textContent = 'Total SUM: ' + vals.reduce((a,b)=>a+b,0);
+    }
+    if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+    renderDocs();
+  </script>
+</body>
+</html>
